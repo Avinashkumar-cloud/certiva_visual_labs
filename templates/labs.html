@@ -3,262 +3,1160 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Certivva Interactive Visual Labs</title>
+  <title>Certivva Interactive Visual Labs — SOC, Firewall &amp; Network Dashboard</title>
   <style>
-    :root { --bg: #0B1220; --panel: #111827; --border: #1E293B; --text: #F8FAFC; --muted: #94A3B8; --blue: #0056D2; --green: #10B981; --red: #EF4444; --amber: #F59E0B; }
+    :root {
+      --bg: #F7F9FC;
+      --surface: #FFFFFF;
+      --border: #D9E2EF;
+      --border-soft: #E2E8F0;
+      --text: #0D0F12;
+      --body: #48546E;
+      --muted: #64748B;
+      --blue: #0056D2;
+      --blue-hover: #0046AD;
+      --blue-soft: #EFF6FF;
+      --blue-border: #BFDBFE;
+      --green: #047857;
+      --green-soft: #ECFDF5;
+      --green-border: #A7F3D0;
+      --amber: #B45309;
+      --amber-soft: #FEF3C7;
+      --red: #B91C1C;
+      --red-soft: #FEF2F2;
+      --red-border: #FECACA;
+    }
     * { box-sizing: border-box; }
-    body { margin: 0; font-family: Inter, system-ui, sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; display: flex; flex-direction: column; }
-    .topbar { display: flex; align-items: center; justify-content: space-between; padding: 10px 18px; background: #080E1A; border-bottom: 1px solid var(--border); gap: 10px; flex-wrap: wrap; }
-    .brand { font-weight: 800; font-size: 15px; }
-    .nav { display: flex; gap: 6px; flex-wrap: wrap; }
-    .nav-btn { background: transparent; color: var(--muted); border: 1px solid var(--border); padding: 6px 12px; border-radius: 8px; font-size: 12.5px; font-weight: 600; cursor: pointer; }
-    .nav-btn.active { background: var(--blue); color: #fff; border-color: #2563EB; }
-    .main { flex: 1; padding: 18px; max-width: 1320px; width: 100%; margin: 0 auto; }
+    body {
+      margin: 0;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      line-height: 1.55;
+    }
+    .topbar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      box-shadow: 0 1px 3px rgba(13, 15, 18, 0.04);
+    }
+    .topbar-inner {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 16px;
+      color: var(--text);
+      letter-spacing: -0.02em;
+      cursor: pointer;
+    }
+    .brand-badge {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      background: var(--blue);
+      color: #FFFFFF;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 15px;
+    }
+    .brand-sub {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--blue);
+      background: var(--blue-soft);
+      border: 1px solid var(--blue-border);
+      padding: 2px 8px;
+      border-radius: 999px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .nav {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .nav-btn {
+      background: var(--surface);
+      color: var(--body);
+      border: 1px solid var(--border);
+      padding: 7px 13px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .nav-btn:hover {
+      border-color: var(--blue);
+      color: var(--blue);
+      background: var(--blue-soft);
+    }
+    .nav-btn.active {
+      background: var(--blue);
+      color: #FFFFFF;
+      border-color: var(--blue);
+      box-shadow: 0 2px 6px rgba(0, 86, 210, 0.22);
+    }
+    .main {
+      flex: 1;
+      padding: 26px 24px 48px;
+      max-width: 1320px;
+      width: 100%;
+      margin: 0 auto;
+    }
     .panel { display: none; }
     .panel.active { display: block; }
-    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
-    .card { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 16px; }
-    .card h3 { margin: 0 0 10px 0; font-size: 14px; color: #93C5FD; text-transform: uppercase; letter-spacing: 0.05em; }
-    table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
-    th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border); }
-    th { color: var(--muted); font-weight: 700; }
-    .badge { padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; }
-    .b-ok { background: rgba(16,185,129,0.18); color: #34D399; }
-    .b-warn { background: rgba(245,158,11,0.18); color: #FBBF24; }
-    .b-err { background: rgba(239,68,68,0.18); color: #F87171; }
-    textarea, input { width: 100%; background: #020617; color: #E2E8F0; border: 1px solid #334155; border-radius: 8px; padding: 10px; font-family: ui-monospace, monospace; font-size: 12.5px; }
-    .btn { background: var(--blue); color: #fff; border: none; padding: 8px 16px; border-radius: 8px; font-weight: 700; font-size: 12.5px; cursor: pointer; margin-top: 10px; }
-    pre { background: #020617; padding: 12px; border-radius: 8px; overflow: auto; font-size: 12px; color: #E2E8F0; margin: 10px 0 0 0; }
-    @media (max-width: 860px) { .grid-2 { grid-template-columns: 1fr; } }
+
+    /* Hero / Breadcrumb Banner inside each Lab */
+    .lab-banner {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px 24px;
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .lab-banner h1 {
+      margin: 4px 0 4px 0;
+      font-size: 23px;
+      font-weight: 800;
+      color: var(--text);
+      letter-spacing: -0.02em;
+    }
+    .lab-banner p {
+      margin: 0;
+      font-size: 14px;
+      color: var(--body);
+      max-width: 780px;
+    }
+    .pill-tag {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--blue-soft);
+      color: var(--blue);
+      border: 1px solid var(--blue-border);
+    }
+
+    /* Telemetry Strip */
+    .telemetry-strip {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px 24px;
+      margin-bottom: 24px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 18px;
+    }
+    .metric-label {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 4px;
+    }
+    .metric-val {
+      font-size: 26px;
+      font-weight: 800;
+      color: var(--text);
+      line-height: 1.15;
+    }
+    .metric-sub {
+      font-size: 12.5px;
+      color: var(--blue);
+      font-weight: 600;
+      margin-top: 3px;
+    }
+
+    /* Grids & Cards */
+    .dash-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      gap: 20px;
+    }
+    .lab-workspace {
+      display: grid;
+      grid-template-columns: 1fr 1.15fr;
+      gap: 20px;
+      align-items: start;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 22px;
+      box-shadow: 0 1px 2px rgba(13, 15, 18, 0.03);
+    }
+    .card-top-blue { border-top: 3px solid var(--blue); }
+    .card h2 {
+      margin: 0 0 8px 0;
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .card h3 {
+      margin: 0 0 12px 0;
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--blue);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    /* Guided Theory Blocks */
+    .goal-box {
+      background: var(--blue-soft);
+      border: 1px solid var(--blue-border);
+      border-left: 4px solid var(--blue);
+      border-radius: 8px;
+      padding: 12px 14px;
+      margin-bottom: 16px;
+      font-size: 13.5px;
+      color: #1E3A8A;
+    }
+    .goal-box strong {
+      display: block;
+      font-size: 11.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 3px;
+      color: var(--blue);
+    }
+    .theory-text {
+      font-size: 13.5px;
+      color: var(--body);
+      margin: 0 0 14px 0;
+      line-height: 1.65;
+    }
+    .learn-list {
+      margin: 0 0 16px 0;
+      padding-left: 18px;
+      font-size: 13.5px;
+      color: var(--body);
+    }
+    .learn-list li { margin-bottom: 5px; }
+
+    /* Interactive Stepper Checklist */
+    .step-list {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      margin-bottom: 16px;
+    }
+    .step-btn {
+      text-align: left;
+      background: #F8FAFC;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-family: inherit;
+    }
+    .step-btn:hover {
+      border-color: var(--blue);
+      background: var(--blue-soft);
+    }
+    .step-btn.step-active {
+      border-color: var(--blue);
+      background: var(--blue-soft);
+    }
+    .step-num {
+      flex-shrink: 0;
+      width: 22px;
+      height: 22px;
+      border-radius: 999px;
+      background: var(--blue);
+      color: #FFFFFF;
+      font-size: 11.5px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 1px;
+    }
+    .step-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+      display: block;
+    }
+    .step-desc {
+      font-size: 12px;
+      color: var(--muted);
+      display: block;
+      margin-top: 2px;
+    }
+
+    .real-world-box {
+      background: #F8FAFC;
+      border: 1px solid var(--border-soft);
+      border-radius: 8px;
+      padding: 12px 14px;
+      font-size: 13px;
+      color: var(--body);
+    }
+    .real-world-box strong {
+      display: block;
+      font-size: 11.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text);
+      margin-bottom: 5px;
+    }
+
+    /* Controls & Output */
+    textarea, input {
+      width: 100%;
+      background: #F8FAFC;
+      color: var(--text);
+      border: 1px solid #CBD5E1;
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12.5px;
+    }
+    textarea:focus, input:focus {
+      outline: 2px solid var(--blue-border);
+      border-color: var(--blue);
+      background: #FFFFFF;
+    }
+    .btn-primary {
+      background: var(--blue);
+      color: #FFFFFF;
+      border: none;
+      padding: 9px 18px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.15s ease;
+    }
+    .btn-primary:hover { background: var(--blue-hover); }
+    .btn-secondary {
+      background: #FFFFFF;
+      color: var(--blue);
+      border: 1px solid var(--blue-border);
+      padding: 7px 13px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 12.5px;
+      cursor: pointer;
+    }
+    .btn-secondary:hover { background: var(--blue-soft); }
+    .preset-row {
+      display: flex;
+      gap: 7px;
+      flex-wrap: wrap;
+      margin: 10px 0 12px 0;
+    }
+    .explain-banner {
+      background: var(--green-soft);
+      border: 1px solid var(--green-border);
+      color: #065F46;
+      border-radius: 8px;
+      padding: 10px 13px;
+      font-size: 13px;
+      margin-top: 14px;
+      display: none;
+    }
+    .explain-banner.visible { display: block; }
+    pre {
+      background: #0F172A;
+      color: #E2E8F0;
+      padding: 13px;
+      border-radius: 8px;
+      overflow: auto;
+      font-size: 12px;
+      margin: 12px 0 0 0;
+      line-height: 1.5;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+      margin-top: 10px;
+    }
+    th, td {
+      text-align: left;
+      padding: 9px 10px;
+      border-bottom: 1px solid var(--border-soft);
+    }
+    th {
+      color: var(--muted);
+      font-weight: 700;
+      background: #F8FAFC;
+      font-size: 11.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .badge {
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      display: inline-block;
+    }
+    .b-ok { background: var(--green-soft); color: var(--green); border: 1px solid var(--green-border); }
+    .b-warn { background: var(--amber-soft); color: var(--amber); border: 1px solid #FDE68A; }
+    .b-err { background: var(--red-soft); color: var(--red); border: 1px solid var(--red-border); }
+
+    .mini-stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .mini-stat {
+      background: #F8FAFC;
+      border: 1px solid var(--border-soft);
+      border-radius: 8px;
+      padding: 10px 12px;
+    }
+    .mini-stat .k { font-size: 11px; color: var(--muted); font-weight: 700; text-transform: uppercase; }
+    .mini-stat .v { font-size: 20px; font-weight: 800; color: var(--text); margin-top: 2px; }
+
+    @media (max-width: 960px) {
+      .lab-workspace { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 640px) {
+      .main { padding: 16px 14px 36px; }
+      .dash-grid { grid-template-columns: 1fr; }
+    }
   </style>
 </head>
 <body>
   <header class="topbar">
-    <div class="brand">Certivva Interactive Visual Labs</div>
-    <nav class="nav">
-      <button class="nav-btn" data-tool="wazuh" onclick="showTool('wazuh')">Wazuh XDR/SIEM</button>
-      <button class="nav-btn" data-tool="splunk" onclick="showTool('splunk')">Splunk Enterprise</button>
-      <button class="nav-btn" data-tool="suricata" onclick="showTool('suricata')">Suricata IDS/IPS</button>
-      <button class="nav-btn" data-tool="opnsense" onclick="showTool('opnsense')">OPNsense Firewall</button>
-      <button class="nav-btn" data-tool="cisco" onclick="showTool('cisco')">Cisco Packet Tracer</button>
-    </nav>
+    <div class="topbar-inner">
+      <div class="brand" onclick="showTool('dashboard')">
+        <span class="brand-badge">C</span>
+        <span>Certivva Visual Labs</span>
+        <span class="brand-sub">Guided SOC &amp; Network Academy</span>
+      </div>
+      <nav class="nav" aria-label="Lab Switcher">
+        <button class="nav-btn" data-tool="dashboard" onclick="showTool('dashboard')">Dashboard</button>
+        <button class="nav-btn" data-tool="cisco" onclick="showTool('cisco')">1. Cisco Network</button>
+        <button class="nav-btn" data-tool="opnsense" onclick="showTool('opnsense')">2. OPNsense Firewall</button>
+        <button class="nav-btn" data-tool="suricata" onclick="showTool('suricata')">3. Suricata IDS/IPS</button>
+        <button class="nav-btn" data-tool="wazuh" onclick="showTool('wazuh')">4. Wazuh XDR</button>
+        <button class="nav-btn" data-tool="splunk" onclick="showTool('splunk')">5. Splunk SIEM</button>
+        <button class="nav-btn" data-tool="bots" onclick="showTool('bots')">6. Attack &amp; SOAR Arena</button>
+      </nav>
+    </div>
   </header>
 
   <main class="main">
-    <!-- 1. WAZUH -->
-    <section id="panel-wazuh" class="panel">
-      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-bottom:14px;">
-        <div class="card"><h3>Active Agents</h3><div style="font-size:24px;font-weight:800;color:#34D399;">2 / 3</div><div style="font-size:11.5px;color:#94A3B8;">web-01 · dc-01 · db-01</div></div>
-        <div class="card"><h3>Total Alerts (24h)</h3><div style="font-size:24px;font-weight:800;color:#F8FAFC;">342</div><div style="font-size:11.5px;color:#FBBF24;">12 High Severity (Lvl 10+)</div></div>
-        <div class="card"><h3>FIM Integrity Events</h3><div style="font-size:24px;font-weight:800;color:#38BDF8;">19</div><div style="font-size:11.5px;color:#94A3B8;">syscheck realtime + whodata</div></div>
-        <div class="card"><h3>Vulnerability CVEs</h3><div style="font-size:24px;font-weight:800;color:#F87171;">4</div><div style="font-size:11.5px;color:#94A3B8;">Critical · 11 High</div></div>
+
+    <!-- ==================== 0. DASHBOARD HOME ==================== -->
+    <section id="panel-dashboard" class="panel">
+      <div class="lab-banner">
+        <div>
+          <span class="pill-tag">Beginner-Friendly Practical Command Center</span>
+          <h1>Hands-On Cybersecurity &amp; Network Labs</h1>
+          <p>
+            Start from the dashboard below. Every lab includes plain-English theory, what you will learn, numbered step-by-step exercises you can run with one click, and real-world industry examples.
+          </p>
+        </div>
+        <button class="btn-primary" onclick="showTool('cisco')">Start Recommended Path (Lab 1) &rarr;</button>
       </div>
-      <div class="grid-2">
+
+      <div class="telemetry-strip">
+        <div>
+          <div class="metric-label">Interactive Consoles</div>
+          <div class="metric-val">6 Guided Labs</div>
+          <div class="metric-sub">Network, Firewall, IDS/IPS, XDR, SIEM &amp; SOAR</div>
+        </div>
+        <div>
+          <div class="metric-label">Threat Scenarios</div>
+          <div class="metric-val">10 Live Bots</div>
+          <div class="metric-sub">Ransomware, SQLi, DDoS, MitM, Phishing &amp; DNS C2</div>
+        </div>
+        <div>
+          <div class="metric-label">Your Lab Progress</div>
+          <div class="metric-val"><span id="completedCount">0</span> / 6</div>
+          <div class="metric-sub" id="completedStatusText">Click any lab card below to begin</div>
+        </div>
+        <div>
+          <div class="metric-label">Learning Mode</div>
+          <div class="metric-val" style="color: var(--blue);">Theory + Action</div>
+          <div class="metric-sub">Step-by-step instructions &amp; live output explanation</div>
+        </div>
+      </div>
+
+      <div class="dash-grid">
+        <!-- Card 1 -->
+        <div class="card card-top-blue" style="display:flex;flex-direction:column;justify-content:space-between;">
+          <div>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+              <span class="pill-tag">Step 1 · Networking</span>
+              <span id="badge-cisco" class="badge b-warn">Not Started</span>
+            </div>
+            <h2>Cisco Packet Tracer + Nmap &amp; Wireshark</h2>
+            <p class="theory-text">Trace how packets move from a workstation across VLANs and routers into a DMZ server, scan open ports with Nmap, and inspect DNS/HTTP traffic with Wireshark.</p>
+            <p style="font-size:12.5px;color:var(--muted);margin:0 0 14px 0;"><strong>Real-World Role:</strong> Network Engineer &bull; Junior SOC Analyst</p>
+          </div>
+          <button class="btn-primary" onclick="showTool('cisco')">Open Cisco &amp; Packet Lab &rarr;</button>
+        </div>
+
+        <!-- Card 2 -->
+        <div class="card card-top-blue" style="display:flex;flex-direction:column;justify-content:space-between;">
+          <div>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+              <span class="pill-tag">Step 2 · Perimeter</span>
+              <span id="badge-opnsense" class="badge b-warn">Not Started</span>
+            </div>
+            <h2>OPNsense Next-Gen Firewall</h2>
+            <p class="theory-text">Test how top-down firewall rules allow safe HTTPS web traffic (port 443) while blocking exposed admin ports like SSH (22) and RDP (3389).</p>
+            <p style="font-size:12.5px;color:var(--muted);margin:0 0 14px 0;"><strong>Real-World Role:</strong> Firewall Administrator &bull; Cloud Security</p>
+          </div>
+          <button class="btn-primary" onclick="showTool('opnsense')">Open Firewall Lab &rarr;</button>
+        </div>
+
+        <!-- Card 3 -->
+        <div class="card card-top-blue" style="display:flex;flex-direction:column;justify-content:space-between;">
+          <div>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+              <span class="pill-tag">Step 3 · Packet Inspection</span>
+              <span id="badge-suricata" class="badge b-warn">Not Started</span>
+            </div>
+            <h2>Suricata IDS / IPS Engine</h2>
+            <p class="theory-text">Write detection rules that inspect HTTP payloads inside packets, compare passive alerting (IDS) versus inline blocking (IPS), and read structured <code>eve.json</code> logs.</p>
+            <p style="font-size:12.5px;color:var(--muted);margin:0 0 14px 0;"><strong>Real-World Role:</strong> Detection Engineer &bull; Network Defense</p>
+          </div>
+          <button class="btn-primary" onclick="showTool('suricata')">Open Suricata IDS/IPS Lab &rarr;</button>
+        </div>
+
+        <!-- Card 4 -->
+        <div class="card card-top-blue" style="display:flex;flex-direction:column;justify-content:space-between;">
+          <div>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+              <span class="pill-tag">Step 4 · Endpoint XDR</span>
+              <span id="badge-wazuh" class="badge b-warn">Not Started</span>
+            </div>
+            <h2>Wazuh XDR &amp; Log Decoder</h2>
+            <p class="theory-text">Feed real server logs into Wazuh's 3-phase engine to see how raw text turns into structured fields, rule IDs, severity levels, and MITRE ATT&amp;CK mappings.</p>
+            <p style="font-size:12.5px;color:var(--muted);margin:0 0 14px 0;"><strong>Real-World Role:</strong> Endpoint Security &bull; Compliance Engineer</p>
+          </div>
+          <button class="btn-primary" onclick="showTool('wazuh')">Open Wazuh XDR Lab &rarr;</button>
+        </div>
+
+        <!-- Card 5 -->
+        <div class="card card-top-blue" style="display:flex;flex-direction:column;justify-content:space-between;">
+          <div>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+              <span class="pill-tag">Step 5 · Threat Hunting</span>
+              <span id="badge-splunk" class="badge b-warn">Not Started</span>
+            </div>
+            <h2>Splunk Enterprise SIEM</h2>
+            <p class="theory-text">Search thousands of correlated logs using SPL (Search Processing Language) to pinpoint brute-force attackers, encoded PowerShell commands, and SQLi probes.</p>
+            <p style="font-size:12.5px;color:var(--muted);margin:0 0 14px 0;"><strong>Real-World Role:</strong> SOC Tier 2 Analyst &bull; Threat Hunter</p>
+          </div>
+          <button class="btn-primary" onclick="showTool('splunk')">Open Splunk SIEM Lab &rarr;</button>
+        </div>
+
+        <!-- Card 6 -->
+        <div class="card card-top-blue" style="display:flex;flex-direction:column;justify-content:space-between;">
+          <div>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+              <span class="pill-tag">Step 6 · Incident Response</span>
+              <span id="badge-bots" class="badge b-warn">Not Started</span>
+            </div>
+            <h2>Live Attack Bots &amp; SOAR Triage Arena</h2>
+            <p class="theory-text">Launch 10 realistic attack bots (Ransomware, DDoS, Slowloris, OWASP ZAP MitM, Phishing, Malware, DNS C2) and execute automated SOAR containment playbooks.</p>
+            <p style="font-size:12.5px;color:var(--muted);margin:0 0 14px 0;"><strong>Real-World Role:</strong> Incident Responder &bull; SOC Automation</p>
+          </div>
+          <button class="btn-primary" onclick="showTool('bots')">Open Attack &amp; SOAR Arena &rarr;</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 1. CISCO PACKET TRACER ==================== -->
+    <section id="panel-cisco" class="panel">
+      <div class="lab-banner">
+        <div>
+          <span class="pill-tag">Lab 1 · Networking &amp; Packet Visibility</span>
+          <h1>Cisco Packet Tracer + Nmap &amp; Wireshark</h1>
+          <p>Understand how network packets travel across VLANs and routers, and how engineers test reachability and inspect live traffic.</p>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn-secondary" onclick="showTool('dashboard')">&larr; Dashboard</button>
+          <button class="btn-primary" onclick="markComplete('cisco')">Mark Lab Complete</button>
+        </div>
+      </div>
+
+      <div class="lab-workspace">
         <div class="card">
-          <h3>Wazuh Agent Inventory</h3>
-          <table>
-            <thead><tr><th>ID</th><th>Agent Name</th><th>IP</th><th>OS</th><th>Status</th></tr></thead>
+          <h3>Theory &amp; Step-by-Step Guide</h3>
+          <div class="goal-box">
+            <strong>Goal of This Practical</strong>
+            Verify Layer 2 VLAN isolation, trace Layer 3 routing across a router into a DMZ, discover open service ports using Nmap, and inspect packet captures using Wireshark.
+          </div>
+          <p class="theory-text">
+            Every enterprise network divides devices into separate zones: internal employee PCs sit in a trusted LAN (<strong>VLAN 10</strong>), while web servers sit in a protected buffer zone called a <strong>DMZ (VLAN 20)</strong>. Routers consult routing tables (such as OSPF dynamic routes) to forward packets hop-by-hop between these networks. Tools like <strong>Ping</strong> verify reachability, <strong>Nmap</strong> checks which TCP/UDP ports are listening, and <strong>Wireshark</strong> captures every frame crossing the wire.
+          </p>
+          <h3>What You Will Learn</h3>
+          <ul class="learn-list">
+            <li>How packets travel from a workstation through Router-1 into a DMZ server.</li>
+            <li>How to read an OSPF routing table (`C` connected vs `O` learned routes) and VLAN table.</li>
+            <li>How Nmap discovers open web ports (80/443) and how Wireshark displays DNS + HTTP packets.</li>
+          </ul>
+          <h3>Perform Step by Step (Click Each Step)</h3>
+          <div class="step-list">
+            <button class="step-btn" onclick="setCisco('ping 192.168.50.10', this)">
+              <span class="step-num">1</span>
+              <span><span class="step-title">Step 1: Verify Connectivity with Ping</span><span class="step-desc">Runs <code>ping 192.168.50.10</code> to confirm PC-1 can reach the DMZ server across Router-1.</span></span>
+            </button>
+            <button class="step-btn" onclick="setCisco('show ip route', this)">
+              <span class="step-num">2</span>
+              <span><span class="step-title">Step 2: Inspect Router Path &amp; VLANs</span><span class="step-desc">Runs <code>show ip route</code> to verify how OSPF routes packets between VLAN 10 and DMZ.</span></span>
+            </button>
+            <button class="step-btn" onclick="setCisco('nmap -sV 192.168.50.10', this)">
+              <span class="step-num">3</span>
+              <span><span class="step-title">Step 3: Scan Open Services with Nmap</span><span class="step-desc">Runs <code>nmap -sV 192.168.50.10</code> to identify open HTTP (80) and HTTPS (443) ports.</span></span>
+            </button>
+            <button class="step-btn" onclick="setCisco('tshark -Y \'dns || http\'', this)">
+              <span class="step-num">4</span>
+              <span><span class="step-title">Step 4: Capture Live Packets in Wireshark</span><span class="step-desc">Captures DNS domain lookups and HTTP requests passing through Router-1 interface Gi0/0.</span></span>
+            </button>
+          </div>
+          <div class="real-world-box">
+            <strong>Where We Implement This in Real Life</strong>
+            &bull; <b>Corporate IT / NOC:</b> Engineers run <code>ping</code> and <code>show ip route</code> when a branch office loses connection to a cloud server.<br>
+            &bull; <b>Security Auditing:</b> Pentesters run <code>nmap</code> weekly to ensure no developer accidentally exposed a database port to the internet, while SOC analysts inspect Wireshark PCAPs during breach triage.
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Interactive Network Topology &amp; CLI</h3>
+          <svg viewBox="0 0 540 185" style="width:100%;background:#F8FAFC;border-radius:10px;border:1px solid #D9E2EF;margin-bottom:14px;">
+            <rect x="18" y="58" width="115" height="56" rx="8" fill="#FFFFFF" stroke="#0056D2" stroke-width="2"/>
+            <text x="75" y="82" text-anchor="middle" fill="#0D0F12" font-size="11.5" font-weight="700">PC-1 (VLAN 10)</text>
+            <text x="75" y="99" text-anchor="middle" fill="#64748B" font-size="10">10.10.10.15</text>
+
+            <line id="hop1" x1="133" y1="86" x2="212" y2="86" stroke="#CBD5E1" stroke-width="4"/>
+
+            <rect x="212" y="58" width="118" height="56" rx="8" fill="#EFF6FF" stroke="#0056D2" stroke-width="2"/>
+            <text x="271" y="82" text-anchor="middle" fill="#0D0F12" font-size="11.5" font-weight="700">Router-1 (OSPF)</text>
+            <text x="271" y="99" text-anchor="middle" fill="#0056D2" font-size="10">Gi0/0 · Area 0</text>
+
+            <line id="hop2" x1="330" y1="86" x2="405" y2="86" stroke="#CBD5E1" stroke-width="4"/>
+
+            <rect x="405" y="58" width="118" height="56" rx="8" fill="#ECFDF5" stroke="#059669" stroke-width="2"/>
+            <text x="464" y="82" text-anchor="middle" fill="#0D0F12" font-size="11.5" font-weight="700">DMZ Web Server</text>
+            <text x="464" y="99" text-anchor="middle" fill="#047857" font-size="10">192.168.50.10</text>
+
+            <circle id="pktDot" cx="75" cy="86" r="7" fill="#0056D2" stroke="#FFFFFF" stroke-width="2" style="display:none;"/>
+            <text id="pktLabel" x="270" y="154" text-anchor="middle" fill="#48546E" font-size="11.5" font-weight="600">Select any step on the left or click Execute to trace packets</text>
+          </svg>
+
+          <label for="ciscoCmd" style="font-size:12px;font-weight:700;color:var(--muted);display:block;margin-bottom:5px;">COMMAND CONSOLE</label>
+          <input id="ciscoCmd" value="ping 192.168.50.10" />
+          <div class="preset-row">
+            <button class="btn-secondary" onclick="setCisco('ping 192.168.50.10')">Ping DMZ</button>
+            <button class="btn-secondary" onclick="setCisco('show vlan brief')">show vlan brief</button>
+            <button class="btn-secondary" onclick="setCisco('show ip route')">show ip route</button>
+            <button class="btn-secondary" onclick="setCisco('nmap -sV 192.168.50.10')">Nmap Scan</button>
+            <button class="btn-secondary" onclick="setCisco('tshark -Y \'dns || http\'')">Wireshark Capture</button>
+          </div>
+          <button class="btn-primary" onclick="runCisco()">Execute Command</button>
+
+          <div id="ciscoExplain" class="explain-banner"></div>
+          <pre id="ciscoOut">Output will appear here after running a command.</pre>
+          <div id="ciscoPackets" style="margin-top:12px;"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 2. OPNSENSE FIREWALL ==================== -->
+    <section id="panel-opnsense" class="panel">
+      <div class="lab-banner">
+        <div>
+          <span class="pill-tag">Lab 2 · Perimeter Defense</span>
+          <h1>OPNsense Next-Gen Firewall Simulator</h1>
+          <p>Learn how stateful firewalls filter incoming traffic top-to-bottom using explicit Allow rules and an Implicit Default Deny policy.</p>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn-secondary" onclick="showTool('dashboard')">&larr; Dashboard</button>
+          <button class="btn-primary" onclick="markComplete('opnsense')">Mark Lab Complete</button>
+        </div>
+      </div>
+
+      <div class="lab-workspace">
+        <div class="card">
+          <h3>Theory &amp; Step-by-Step Guide</h3>
+          <div class="goal-box">
+            <strong>Goal of This Practical</strong>
+            Test inbound traffic against an OPNsense WAN-to-DMZ policy to see why safe web ports (80/443) pass while high-risk administrative ports (22/3389) are blocked.
+          </div>
+          <p class="theory-text">
+            A firewall inspects every packet arriving from the public Internet (WAN) before it can enter a protected subnet (DMZ or LAN). Firewalls evaluate rules strictly <strong>from top to bottom</strong>: the first matching rule decides whether the packet is passed or dropped. Industry best practice follows <strong>Least Privilege (Default Deny)</strong>—explicitly allow only what the business needs (HTTPS on 443), and block everything else at the bottom.
+          </p>
+          <h3>What You Will Learn</h3>
+          <ul class="learn-list">
+            <li>Why firewall rule ordering matters (top-down first-match evaluation).</li>
+            <li>How stateful inspection tracks legitimate return traffic automatically.</li>
+            <li>Why exposing SSH (22) or RDP (3389) directly on the WAN triggers automated brute-force bots.</li>
+          </ul>
+          <h3>Perform Step by Step</h3>
+          <div class="step-list">
+            <button class="step-btn" onclick="setOpnPort('443', this)">
+              <span class="step-num">1</span>
+              <span><span class="step-title">Step 1: Allow Customer HTTPS Traffic (Port 443)</span><span class="step-desc">Simulates a customer opening your secure website on TCP/443. Matches Rule #1 -> PASS.</span></span>
+            </button>
+            <button class="step-btn" onclick="setOpnPort('22', this)">
+              <span class="step-num">2</span>
+              <span><span class="step-title">Step 2: Block Public SSH Brute-Force (Port 22)</span><span class="step-desc">Simulates an attacker scanning SSH on port 22. Hits Default Deny -> BLOCK.</span></span>
+            </button>
+            <button class="step-btn" onclick="setOpnPort('3389', this)">
+              <span class="step-num">3</span>
+              <span><span class="step-title">Step 3: Block Exposed Windows RDP (Port 3389)</span><span class="step-desc">Confirms Remote Desktop is blocked from public internet access -> BLOCK.</span></span>
+            </button>
+          </div>
+          <div class="real-world-box">
+            <strong>Where We Implement This in Real Life</strong>
+            &bull; <b>E-Commerce &amp; Banking:</b> OPNsense/pfSense edge firewalls permit only TCP 443 to web load balancers while forcing admins to connect through WireGuard VPN before touching SSH/RDP.<br>
+            &bull; <b>Hospital Clinics:</b> Prevents medical imaging devices on internal VLANs from ever being reachable from the public Internet.
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Active Firewall Rulebase (WAN &rarr; DMZ)</h3>
+          <table style="margin-bottom:18px;">
+            <thead><tr><th>#</th><th>Verdict</th><th>Protocol</th><th>Destination</th><th>Port</th><th>Rule Name</th></tr></thead>
             <tbody>
-              <tr><td>001</td><td>web-01</td><td>10.10.20.15</td><td>Ubuntu 24.04</td><td><span class="badge b-ok">Active</span></td></tr>
+              <tr><td>1</td><td><span class="badge b-ok">PASS</span></td><td>TCP</td><td>192.168.50.10</td><td>80, 443</td><td>Permit Web Traffic to DMZ</td></tr>
+              <tr><td>2</td><td><span class="badge b-err">BLOCK</span></td><td>ANY</td><td>ANY</td><td>ANY</td><td>Default Deny All (Implicit)</td></tr>
+            </tbody>
+          </table>
+
+          <label for="opnPort" style="font-size:12px;font-weight:700;color:var(--muted);display:block;margin-bottom:5px;">TEST INBOUND DESTINATION PORT</label>
+          <input id="opnPort" value="443" placeholder="Enter port number (e.g. 443, 22, 3389, 80)" />
+          <div class="preset-row">
+            <button class="btn-secondary" onclick="setOpnPort('443')">Port 443 (HTTPS)</button>
+            <button class="btn-secondary" onclick="setOpnPort('80')">Port 80 (HTTP)</button>
+            <button class="btn-secondary" onclick="setOpnPort('22')">Port 22 (SSH)</button>
+            <button class="btn-secondary" onclick="setOpnPort('3389')">Port 3389 (RDP)</button>
+          </div>
+          <button class="btn-primary" onclick="runOpnsense()">Simulate Inbound Packet</button>
+
+          <div id="opnExplain" class="explain-banner"></div>
+          <pre id="opnOut">Enter a destination port and click Simulate Inbound Packet.</pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 3. SURICATA IDS/IPS ==================== -->
+    <section id="panel-suricata" class="panel">
+      <div class="lab-banner">
+        <div>
+          <span class="pill-tag">Lab 3 · Deep Packet Inspection</span>
+          <h1>Suricata IDS / IPS Rule Lab</h1>
+          <p>Understand the difference between passive detection (IDS) and active inline blocking (IPS), and write real Suricata signatures.</p>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn-secondary" onclick="showTool('dashboard')">&larr; Dashboard</button>
+          <button class="btn-primary" onclick="markComplete('suricata')">Mark Lab Complete</button>
+        </div>
+      </div>
+
+      <div class="lab-workspace">
+        <div class="card">
+          <h3>Theory &amp; Step-by-Step Guide</h3>
+          <div class="goal-box">
+            <strong>Goal of This Practical</strong>
+            Write and test a Suricata signature against live HTTP traffic, then switch the action from <code>alert</code> (IDS mode) to <code>drop</code> (IPS mode) and inspect the <code>eve.json</code> telemetry.
+          </div>
+          <p class="theory-text">
+            A traditional firewall only checks IP addresses and ports—it lets HTTP traffic on port 443 pass through even if that request carries a SQL Injection attack inside the URL. <strong>Suricata</strong> looks inside the application payload itself. When configured as an <strong>IDS</strong> (<code>alert</code>), it records a JSON alert in <code>eve.json</code> for SOC analysts. When configured inline as an <strong>IPS</strong> (<code>drop</code>), it actively kills malicious packets before they ever reach the web application.
+          </p>
+          <h3>What You Will Learn</h3>
+          <ul class="learn-list">
+            <li>How a Suricata rule header (<code>action proto src -> dst</code>) pairs with payload keywords (<code>http.uri; content:"..."</code>).</li>
+            <li>The operational difference between IDS (detect only) and IPS (detect + drop).</li>
+            <li>How to read Suricata's industry-standard <code>eve.json</code> event schema.</li>
+          </ul>
+          <h3>Perform Step by Step</h3>
+          <div class="step-list">
+            <button class="step-btn" onclick="setSuricata(`alert http any any -> any any (msg:&quot;Admin Probe&quot;; http.uri; content:&quot;/admin&quot;; sid:100001; rev:1;)`, this)">
+              <span class="step-num">1</span>
+              <span><span class="step-title">Step 1: Run IDS Alert Rule for /admin Probes</span><span class="step-desc">Detects scanners enumerating <code>/admin</code> and emits an <code>ALERT</code> event to <code>eve.json</code>.</span></span>
+            </button>
+            <button class="step-btn" onclick="setSuricata(`drop http any any -> any any (msg:&quot;Block SQL Injection&quot;; http.uri; content:&quot;OR 1=1&quot;; sid:100002; rev:1;)`, this)">
+              <span class="step-num">2</span>
+              <span><span class="step-title">Step 2: Upgrade to IPS Inline Block (drop)</span><span class="step-desc">Changes action to <code>drop</code> to block <code>OR 1=1</code> SQL injection payloads inline before reaching the server.</span></span>
+            </button>
+          </div>
+          <div class="real-world-box">
+            <strong>Where We Implement This in Real Life</strong>
+            &bull; <b>SaaS &amp; FinTech APIs:</b> Deployed inside OPNsense or AWS Network Firewall to block zero-day SQLi, Log4Shell, and admin brute-force scanners in milliseconds.<br>
+            &bull; <b>SOC Pipelines:</b> Streams <code>eve.json</code> directly into Splunk or Wazuh for automated incident correlation.
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Suricata Rule Editor &amp; eve.json Inspector</h3>
+          <label for="suricataRule" style="font-size:12px;font-weight:700;color:var(--muted);display:block;margin-bottom:5px;">SURICATA SIGNATURE RULE</label>
+          <textarea id="suricataRule" rows="3">alert http any any -> any any (msg:"Admin Probe"; http.uri; content:"/admin"; sid:100001; rev:1;)</textarea>
+          <div class="preset-row">
+            <button class="btn-secondary" onclick="setSuricata(`alert http any any -> any any (msg:&quot;Admin Probe&quot;; http.uri; content:&quot;/admin&quot;; sid:100001; rev:1;)`)">IDS: Detect /admin</button>
+            <button class="btn-secondary" onclick="setSuricata(`drop http any any -> any any (msg:&quot;Block SQL Injection&quot;; http.uri; content:&quot;OR 1=1&quot;; sid:100002; rev:1;)`)">IPS: Drop SQLi</button>
+          </div>
+          <button class="btn-primary" onclick="runSuricata()">Test Rule Against Live HTTP Sample</button>
+
+          <div id="suricataExplain" class="explain-banner"></div>
+          <pre id="suricataOut">Click "Test Rule" to inspect the Suricata eve.json alert.</pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 4. WAZUH XDR ==================== -->
+    <section id="panel-wazuh" class="panel">
+      <div class="lab-banner">
+        <div>
+          <span class="pill-tag">Lab 4 · Host &amp; Endpoint XDR</span>
+          <h1>Wazuh XDR &amp; 3-Phase Log Pipeline Lab</h1>
+          <p>See how endpoint agents stream logs into the Wazuh Manager to detect SSH brute force, tampered system files, and sudo abuse.</p>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn-secondary" onclick="showTool('dashboard')">&larr; Dashboard</button>
+          <button class="btn-primary" onclick="markComplete('wazuh')">Mark Lab Complete</button>
+        </div>
+      </div>
+
+      <div class="mini-stats">
+        <div class="mini-stat"><div class="k">Active Agents</div><div class="v" style="color:var(--green);">2 / 3 Online</div></div>
+        <div class="mini-stat"><div class="k">Alerts (24h)</div><div class="v">342</div></div>
+        <div class="mini-stat"><div class="k">FIM Integrity Events</div><div class="v" style="color:var(--blue);">19</div></div>
+        <div class="mini-stat"><div class="k">Open CVEs</div><div class="v" style="color:var(--red);">4 Critical</div></div>
+      </div>
+
+      <div class="lab-workspace">
+        <div class="card">
+          <h3>Theory &amp; Step-by-Step Guide</h3>
+          <div class="goal-box">
+            <strong>Goal of This Practical</strong>
+            Test raw Linux and Windows security logs through <code>wazuh-logtest</code> to observe Phase 1 (Pre-Decoding), Phase 2 (Field Extraction), and Phase 3 (Rule + MITRE ATT&amp;CK Triggering).
+          </div>
+          <p class="theory-text">
+            Servers produce millions of plain-text log lines every day. Lightweight <strong>Wazuh Agents</strong> installed on Ubuntu, Windows, and RHEL forward logs and File Integrity Monitoring (FIM) changes to the central Wazuh Server. The Analysis Engine runs every log through three stages: <strong>Phase 1</strong> finds which program sent the log, <strong>Phase 2</strong> pulls out key fields like <code>srcip</code> and <code>user</code>, and <strong>Phase 3</strong> checks severity rules and maps the alert to <strong>MITRE ATT&amp;CK</strong>.
+          </p>
+          <h3>What You Will Learn</h3>
+          <ul class="learn-list">
+            <li>How unstructured syslog lines become structured, searchable security alerts.</li>
+            <li>How Wazuh assigns rule IDs (`5720`, `550`, `5402`) and severity scores (0–15).</li>
+            <li>How File Integrity Monitoring detects unauthorized changes to sensitive files like <code>/etc/passwd</code>.</li>
+          </ul>
+          <h3>Perform Step by Step</h3>
+          <div class="step-list">
+            <button class="step-btn" onclick="setWazuh('Dec 09 10:12:01 web-01 sshd[4102]: Failed password for invalid user admin from 203.0.113.45 port 51922 ssh2', this)">
+              <span class="step-num">1</span>
+              <span><span class="step-title">Step 1: Decode an SSH Brute-Force Attempt</span><span class="step-desc">Tests an <code>sshd</code> failed login log -> triggers Rule 5720 (Level 10, MITRE T1110).</span></span>
+            </button>
+            <button class="step-btn" onclick="setWazuh('Dec 09 10:18:44 web-01 syscheck: Integrity checksum changed for: /etc/passwd', this)">
+              <span class="step-num">2</span>
+              <span><span class="step-title">Step 2: Detect Tampered System File (FIM)</span><span class="step-desc">Tests a syscheck change on <code>/etc/passwd</code> -> triggers Rule 550 (MITRE T1565).</span></span>
+            </button>
+            <button class="step-btn" onclick="setWazuh('Dec 09 10:25:10 web-01 sudo: dev-intern : TTY=pts/0 ; USER=root ; COMMAND=/bin/bash', this)">
+              <span class="step-num">3</span>
+              <span><span class="step-title">Step 3: Catch Unauthorized Sudo Escalation</span><span class="step-desc">Tests a developer escalating to root -> triggers Rule 5402 (MITRE T1548).</span></span>
+            </button>
+          </div>
+          <div class="real-world-box">
+            <strong>Where We Implement This in Real Life</strong>
+            &bull; <b>ISO 27001 / PCI-DSS Compliance:</b> Organizations deploy Wazuh across all production VMs to prove continuous monitoring (Annex A.8.16) and file integrity alerts.<br>
+            &bull; <b>Active Response:</b> Automatically bans attacker IPs on Linux firewalls after 5 failed SSH attempts in 60 seconds.
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Decoder &amp; Rule Engine (wazuh-logtest)</h3>
+          <label for="wazuhLog" style="font-size:12px;font-weight:700;color:var(--muted);display:block;margin-bottom:5px;">RAW ENDPOINT LOG INPUT</label>
+          <textarea id="wazuhLog" rows="3">Dec 09 10:12:01 web-01 sshd[4102]: Failed password for invalid user admin from 203.0.113.45 port 51922 ssh2</textarea>
+          <div class="preset-row">
+            <button class="btn-secondary" onclick="setWazuh('Dec 09 10:12:01 web-01 sshd[4102]: Failed password for invalid user admin from 203.0.113.45 port 51922 ssh2')">SSH Brute Force</button>
+            <button class="btn-secondary" onclick="setWazuh('Dec 09 10:18:44 web-01 syscheck: Integrity checksum changed for: /etc/passwd')">FIM /etc/passwd</button>
+            <button class="btn-secondary" onclick="setWazuh('Dec 09 10:25:10 web-01 sudo: dev-intern : TTY=pts/0 ; USER=root ; COMMAND=/bin/bash')">Sudo Escalation</button>
+          </div>
+          <button class="btn-primary" onclick="runWazuh()">Run 3-Phase Decoder &amp; Rule Test</button>
+
+          <div id="wazuhExplain" class="explain-banner"></div>
+          <pre id="wazuhOut">Click "Run 3-Phase Decoder &amp; Rule Test" to inspect Phase 1-3 output.</pre>
+
+          <h3 style="margin-top:18px;">Monitored Endpoint Agent Inventory</h3>
+          <table>
+            <thead><tr><th>ID</th><th>Agent</th><th>IP Address</th><th>OS Platform</th><th>Status</th></tr></thead>
+            <tbody>
+              <tr><td>001</td><td>web-01</td><td>10.10.20.15</td><td>Ubuntu 24.04 LTS</td><td><span class="badge b-ok">Active</span></td></tr>
               <tr><td>002</td><td>dc-01</td><td>10.10.10.10</td><td>Windows Server 2022</td><td><span class="badge b-ok">Active</span></td></tr>
               <tr><td>003</td><td>db-01</td><td>10.10.30.20</td><td>RHEL 9</td><td><span class="badge b-warn">Pending Sync</span></td></tr>
             </tbody>
           </table>
         </div>
-        <div class="card">
-          <h3>Decoder &amp; Rule Tester (wazuh-logtest)</h3>
-          <textarea id="wazuhLog" rows="3">Dec 08 10:12:01 web-01 sshd[4102]: Failed password for invalid user admin from 203.0.113.45 port 51922 ssh2</textarea>
-          <button class="btn" onclick="runWazuh()">Test Against Decoders &amp; Rules</button>
-          <pre id="wazuhOut">Click Test to inspect Phase 1-3 decoding and rule match.</pre>
-        </div>
-      </div>
-      <div class="card" style="margin-top:14px;">
-        <h3>Dynamic Attack Bot, IDS/IPS &amp; SOAR Triage Simulator</h3>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
-          <button class="nav-btn" onclick="triggerBot('bruteforce')">Bot: SSH Brute-Force</button>
-          <button class="nav-btn" onclick="triggerBot('ransomware')">Bot: Ransomware (vssadmin)</button>
-          <button class="nav-btn" onclick="triggerBot('sqli')">Bot: SQLi / Suricata IPS</button>
-          <button class="nav-btn" onclick="triggerBot('ddos')">Bot: DDoS SYN Flood</button>
-          <button class="nav-btn" onclick="triggerBot('dos')">Bot: Slowloris DoS</button>
-          <button class="nav-btn" onclick="triggerBot('mitm_zap')">Bot: MitM (OWASP ZAP)</button>
-          <button class="nav-btn" onclick="triggerBot('malware')">Bot: Malware Dropper</button>
-          <button class="nav-btn" onclick="triggerBot('phishing')">Bot: Phishing Email</button>
-          <button class="nav-btn" onclick="triggerBot('privesc')">Bot: PrivEsc (SUID)</button>
-          <button class="nav-btn" onclick="triggerBot('dns_c2')">Bot: DNS Tunnel C2</button>
-        </div>
-        <div id="botFeed" style="font-size:12.5px;color:#CBD5E1;">Click a bot above to generate a live IDS/IPS/Wazuh/SIEM alert and run SOAR triage.</div>
       </div>
     </section>
 
-    <!-- 2. SPLUNK -->
+    <!-- ==================== 5. SPLUNK SIEM ==================== -->
     <section id="panel-splunk" class="panel">
-      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-bottom:14px;">
-        <div class="card"><h3>Total SIEM Events</h3><div style="font-size:24px;font-weight:800;color:#F8FAFC;">1,482</div><div style="font-size:11.5px;color:#34D399;">+12% last 24h</div></div>
-        <div class="card"><h3>Critical Alerts</h3><div style="font-size:24px;font-weight:800;color:#F87171;">7</div><div style="font-size:11.5px;color:#FBBF24;">3 Brute-Force · 4 Web</div></div>
-        <div class="card"><h3>Blocked IPs</h3><div style="font-size:24px;font-weight:800;color:#38BDF8;">14</div><div style="font-size:11.5px;color:#94A3B8;">Auto-contained</div></div>
-        <div class="card"><h3>Monitored Hosts</h3><div style="font-size:24px;font-weight:800;color:#34D399;">3 / 3</div><div style="font-size:11.5px;color:#94A3B8;">web-01 · dc-01 · db-01</div></div>
-      </div>
-      <div class="card">
-        <h3>Splunk Enterprise SIEM Search &amp; Correlation</h3>
-        <input id="splunkQuery" value="index=security sourcetype=auth | stats count by src_ip" />
-        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">
-          <button class="nav-btn" onclick="setSplunk('index=security sourcetype=auth | stats count by src_ip')">Brute-Force by IP</button>
-          <button class="nav-btn" onclick="setSplunk('index=security sourcetype=sysmon')">Sysmon PrivEsc (4688)</button>
-          <button class="nav-btn" onclick="setSplunk('index=security sourcetype=web | top action')">Web Probes (top action)</button>
-          <button class="nav-btn" onclick="setSplunk('index=security')">All Correlated SIEM Events</button>
+      <div class="lab-banner">
+        <div>
+          <span class="pill-tag">Lab 5 · SIEM Search &amp; Correlation</span>
+          <h1>Splunk Enterprise SIEM Lab</h1>
+          <p>Use Splunk Search Processing Language (SPL) to hunt through correlated authentication, Sysmon process, and web server logs.</p>
         </div>
-        <button class="btn" onclick="runSplunk()">Run SPL Search</button>
-        <div id="splunkOut" style="margin-top:14px;"></div>
-      </div>
-      <div class="card" style="margin-top:14px;">
-        <h3>Dynamic Attack Bot, IDS/IPS &amp; SOAR Triage Simulator</h3>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
-          <button class="nav-btn" onclick="triggerBot('bruteforce')">Bot: SSH Brute-Force</button>
-          <button class="nav-btn" onclick="triggerBot('ransomware')">Bot: Ransomware (vssadmin)</button>
-          <button class="nav-btn" onclick="triggerBot('sqli')">Bot: SQLi / Suricata IPS</button>
-          <button class="nav-btn" onclick="triggerBot('ddos')">Bot: DDoS SYN Flood</button>
-          <button class="nav-btn" onclick="triggerBot('dos')">Bot: Slowloris DoS</button>
-          <button class="nav-btn" onclick="triggerBot('mitm_zap')">Bot: MitM (OWASP ZAP)</button>
-          <button class="nav-btn" onclick="triggerBot('malware')">Bot: Malware Dropper</button>
-          <button class="nav-btn" onclick="triggerBot('phishing')">Bot: Phishing Email</button>
-          <button class="nav-btn" onclick="triggerBot('privesc')">Bot: PrivEsc (SUID)</button>
-          <button class="nav-btn" onclick="triggerBot('dns_c2')">Bot: DNS Tunnel C2</button>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn-secondary" onclick="showTool('dashboard')">&larr; Dashboard</button>
+          <button class="btn-primary" onclick="markComplete('splunk')">Mark Lab Complete</button>
         </div>
-        <div id="botFeed" style="font-size:12.5px;color:#CBD5E1;">Click a bot above to generate a live IDS/IPS/Wazuh/SIEM alert and run SOAR triage.</div>
       </div>
-    </section>
 
-    <!-- 3. SURICATA -->
-    <section id="panel-suricata" class="panel">
-      <div class="card">
-        <h3>Suricata Rule Editor &amp; eve.json Inspector</h3>
-        <textarea id="suricataRule" rows="2">alert http any any -> any any (msg:"Admin Probe"; http.uri; content:"/admin"; sid:100001; rev:1;)</textarea>
-        <button class="btn" onclick="runSuricata()">Test Rule Against Sample HTTP Traffic</button>
-        <pre id="suricataOut">Ready to test Suricata rule.</pre>
+      <div class="mini-stats">
+        <div class="mini-stat"><div class="k">Indexed Events</div><div class="v">1,482</div></div>
+        <div class="mini-stat"><div class="k">Critical Alerts</div><div class="v" style="color:var(--red);">7 Active</div></div>
+        <div class="mini-stat"><div class="k">Blocked IPs</div><div class="v" style="color:var(--blue);">14</div></div>
+        <div class="mini-stat"><div class="k">Monitored Hosts</div><div class="v" style="color:var(--green);">3 / 3</div></div>
       </div>
-      <div class="card" style="margin-top:14px;">
-        <h3>Dynamic Attack Bot, IDS/IPS &amp; SOAR Triage Simulator</h3>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
-          <button class="nav-btn" onclick="triggerBot('bruteforce')">Bot: SSH Brute-Force</button>
-          <button class="nav-btn" onclick="triggerBot('ransomware')">Bot: Ransomware (vssadmin)</button>
-          <button class="nav-btn" onclick="triggerBot('sqli')">Bot: SQLi / Suricata IPS</button>
-          <button class="nav-btn" onclick="triggerBot('ddos')">Bot: DDoS SYN Flood</button>
-          <button class="nav-btn" onclick="triggerBot('dos')">Bot: Slowloris DoS</button>
-          <button class="nav-btn" onclick="triggerBot('mitm_zap')">Bot: MitM (OWASP ZAP)</button>
-          <button class="nav-btn" onclick="triggerBot('malware')">Bot: Malware Dropper</button>
-          <button class="nav-btn" onclick="triggerBot('phishing')">Bot: Phishing Email</button>
-          <button class="nav-btn" onclick="triggerBot('privesc')">Bot: PrivEsc (SUID)</button>
-          <button class="nav-btn" onclick="triggerBot('dns_c2')">Bot: DNS Tunnel C2</button>
-        </div>
-        <div id="botFeed" style="font-size:12.5px;color:#CBD5E1;">Click a bot above to generate a live IDS/IPS/Wazuh/SIEM alert and run SOAR triage.</div>
-      </div>
-    </section>
 
-    <!-- 4. OPNSENSE -->
-    <section id="panel-opnsense" class="panel">
-      <div class="grid-2">
+      <div class="lab-workspace">
         <div class="card">
-          <h3>OPNsense Firewall Rules (WAN -> DMZ)</h3>
-          <table>
-            <thead><tr><th>Action</th><th>Proto</th><th>Dest</th><th>Port</th><th>Description</th></tr></thead>
-            <tbody>
-              <tr><td><span class="badge b-ok">PASS</span></td><td>TCP</td><td>192.168.50.10</td><td>443</td><td>Permit HTTPS DMZ</td></tr>
-              <tr><td><span class="badge b-err">BLOCK</span></td><td>ANY</td><td>ANY</td><td>ANY</td><td>Default Deny All</td></tr>
-            </tbody>
-          </table>
-        </div>
-        <div class="card">
-          <h3>Live Packet Filter Simulator</h3>
-          <input id="opnPort" value="443" placeholder="Destination Port (e.g. 443 or 22)" />
-          <button class="btn" onclick="runOpnsense()">Simulate Inbound Packet</button>
-          <pre id="opnOut">Enter a destination port and simulate.</pre>
-        </div>
-      </div>
-      <div class="card" style="margin-top:14px;">
-        <h3>Dynamic Attack Bot, IDS/IPS &amp; SOAR Triage Simulator</h3>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
-          <button class="nav-btn" onclick="triggerBot('bruteforce')">Bot: SSH Brute-Force</button>
-          <button class="nav-btn" onclick="triggerBot('ransomware')">Bot: Ransomware (vssadmin)</button>
-          <button class="nav-btn" onclick="triggerBot('sqli')">Bot: SQLi / Suricata IPS</button>
-          <button class="nav-btn" onclick="triggerBot('ddos')">Bot: DDoS SYN Flood</button>
-          <button class="nav-btn" onclick="triggerBot('dos')">Bot: Slowloris DoS</button>
-          <button class="nav-btn" onclick="triggerBot('mitm_zap')">Bot: MitM (OWASP ZAP)</button>
-          <button class="nav-btn" onclick="triggerBot('malware')">Bot: Malware Dropper</button>
-          <button class="nav-btn" onclick="triggerBot('phishing')">Bot: Phishing Email</button>
-          <button class="nav-btn" onclick="triggerBot('privesc')">Bot: PrivEsc (SUID)</button>
-          <button class="nav-btn" onclick="triggerBot('dns_c2')">Bot: DNS Tunnel C2</button>
-        </div>
-        <div id="botFeed" style="font-size:12.5px;color:#CBD5E1;">Click a bot above to generate a live IDS/IPS/Wazuh/SIEM alert and run SOAR triage.</div>
-      </div>
-    </section>
-
-    <!-- 5. CISCO PACKET TRACER -->
-    <section id="panel-cisco" class="panel">
-      <div class="grid-2">
-        <div class="card">
-          <h3>Interactive Network Topology</h3>
-          <svg viewBox="0 0 520 180" style="width:100%;background:#020617;border-radius:8px;border:1px solid #1E293B;">
-            <rect x="20" y="65" width="90" height="48" rx="6" fill="#1E293B" stroke="#38BDF8"/>
-            <text x="65" y="93" text-anchor="middle" fill="#F8FAFC" font-size="11">PC-1 (VLAN 10)</text>
-            <line id="hop1" x1="110" y1="89" x2="195" y2="89" stroke="#475569" stroke-width="3"/>
-            <rect x="195" y="65" width="110" height="48" rx="6" fill="#1E293B" stroke="#38BDF8"/>
-            <text x="250" y="93" text-anchor="middle" fill="#F8FAFC" font-size="11">Router-1 (OSPF)</text>
-            <line id="hop2" x1="305" y1="89" x2="390" y2="89" stroke="#475569" stroke-width="3"/>
-            <rect x="390" y="65" width="110" height="48" rx="6" fill="#1E293B" stroke="#10B981"/>
-            <text x="445" y="93" text-anchor="middle" fill="#F8FAFC" font-size="11">DMZ (192.168.50.10)</text>
-            <circle id="pktDot" cx="65" cy="89" r="6" fill="#F59E0B" style="display:none;"/>
-            <text id="pktLabel" x="260" y="150" text-anchor="middle" fill="#93C5FD" font-size="11">Ready: Run a command to animate packet flow</text>
-          </svg>
-        </div>
-        <div class="card">
-          <h3>Cisco IOS + Kali / Wireshark Live Network</h3>
-          <input id="ciscoCmd" value="tshark -Y 'dns || http'" />
-          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;">
-            <button class="nav-btn" onclick="setCisco('nmap -sV 192.168.50.10')">Nmap Scan</button>
-            <button class="nav-btn" onclick="setCisco('tshark -Y \'dns || http\'')">Wireshark Capture</button>
-            <button class="nav-btn" onclick="setCisco('ping 192.168.50.10')">Ping DMZ</button>
-            <button class="nav-btn" onclick="setCisco('show ip route')">show ip route</button>
+          <h3>Theory &amp; Step-by-Step Guide</h3>
+          <div class="goal-box">
+            <strong>Goal of This Practical</strong>
+            Write SPL queries using <code>index=</code>, <code>sourcetype=</code>, and pipe transformations (<code>| stats count by</code> and <code>| top</code>) to investigate a realistic multi-stage intrusion.
           </div>
-          <button class="btn" onclick="runCisco()">Execute on Network</button>
-          <pre id="ciscoOut">Try: nmap -sV 192.168.50.10 | tshark -Y 'dns || http' | ping 192.168.50.10</pre>
-          <div id="ciscoPackets" style="margin-top:10px;"></div>
+          <p class="theory-text">
+            When an attack spans a firewall, a Windows server, and a web app, checking logs one server at a time is too slow. A <strong>SIEM (Security Information and Event Management)</strong> like Splunk pulls all logs into one central index. Using SPL pipelines (the <code>|</code> symbol passes search results into statistics commands), SOC analysts turn thousands of raw events into a 3-row summary table in seconds.
+          </p>
+          <h3>What You Will Learn</h3>
+          <ul class="learn-list">
+            <li>How to scope searches quickly with <code>index=security</code> and <code>sourcetype=...</code>.</li>
+            <li>How to aggregate noisy login failures with <code>| stats count by src_ip</code>.</li>
+            <li>How to spot post-exploitation behavior like Windows Sysmon Event <code>4688</code> (encoded PowerShell).</li>
+          </ul>
+          <h3>Perform Step by Step</h3>
+          <div class="step-list">
+            <button class="step-btn" onclick="setSplunk('index=security sourcetype=auth | stats count by src_ip', this)">
+              <span class="step-num">1</span>
+              <span><span class="step-title">Step 1: Count Failed Logins by Source IP</span><span class="step-desc">Runs <code>| stats count by src_ip</code> to pinpoint which external IP is hammering authentication.</span></span>
+            </button>
+            <button class="step-btn" onclick="setSplunk('index=security sourcetype=sysmon', this)">
+              <span class="step-num">2</span>
+              <span><span class="step-title">Step 2: Hunt Encoded PowerShell Execution</span><span class="step-desc">Inspects <code>sourcetype=sysmon</code> for suspicious Event 4688 process creation.</span></span>
+            </button>
+            <button class="step-btn" onclick="setSplunk('index=security sourcetype=web | top action', this)">
+              <span class="step-num">3</span>
+              <span><span class="step-title">Step 3: Rank Top Web Attack Probes</span><span class="step-desc">Uses <code>| top action</code> on web logs to separate normal 200 OK traffic from SQLi probes.</span></span>
+            </button>
+          </div>
+          <div class="real-world-box">
+            <strong>Where We Implement This in Real Life</strong>
+            &bull; <b>24/7 Enterprise SOC:</b> Analysts run scheduled SPL alerts every 5 minutes to catch credential stuffing (Event 4625 spikes followed by 4624 success).<br>
+            &bull; <b>Incident Timeline Reconstruction:</b> Combines web, auth, and Sysmon logs during breach investigation to see exact attacker dwell time.
+          </div>
         </div>
-      </div>
-      <div class="card" style="margin-top:14px;">
-        <h3>Dynamic Attack Bot, IDS/IPS &amp; SOAR Triage Simulator</h3>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
-          <button class="nav-btn" onclick="triggerBot('bruteforce')">Bot: SSH Brute-Force</button>
-          <button class="nav-btn" onclick="triggerBot('ransomware')">Bot: Ransomware (vssadmin)</button>
-          <button class="nav-btn" onclick="triggerBot('sqli')">Bot: SQLi / Suricata IPS</button>
-          <button class="nav-btn" onclick="triggerBot('ddos')">Bot: DDoS SYN Flood</button>
-          <button class="nav-btn" onclick="triggerBot('dos')">Bot: Slowloris DoS</button>
-          <button class="nav-btn" onclick="triggerBot('mitm_zap')">Bot: MitM (OWASP ZAP)</button>
-          <button class="nav-btn" onclick="triggerBot('malware')">Bot: Malware Dropper</button>
-          <button class="nav-btn" onclick="triggerBot('phishing')">Bot: Phishing Email</button>
-          <button class="nav-btn" onclick="triggerBot('privesc')">Bot: PrivEsc (SUID)</button>
-          <button class="nav-btn" onclick="triggerBot('dns_c2')">Bot: DNS Tunnel C2</button>
+
+        <div class="card">
+          <h3>SPL Search Bar &amp; Results Table</h3>
+          <label for="splunkQuery" style="font-size:12px;font-weight:700;color:var(--muted);display:block;margin-bottom:5px;">SPLUNK SEARCH QUERY (SPL)</label>
+          <input id="splunkQuery" value="index=security sourcetype=auth | stats count by src_ip" />
+          <div class="preset-row">
+            <button class="btn-secondary" onclick="setSplunk('index=security sourcetype=auth | stats count by src_ip')">Brute-Force by IP</button>
+            <button class="btn-secondary" onclick="setSplunk('index=security sourcetype=sysmon')">Sysmon PrivEsc (4688)</button>
+            <button class="btn-secondary" onclick="setSplunk('index=security sourcetype=web | top action')">Web Probes (top)</button>
+            <button class="btn-secondary" onclick="setSplunk('index=security')">All Events</button>
+          </div>
+          <button class="btn-primary" onclick="runSplunk()">Run SPL Search</button>
+
+          <div id="splunkExplain" class="explain-banner"></div>
+          <div id="splunkOut" style="margin-top:12px;">
+            <p style="font-size:13px;color:var(--muted);">Click "Run SPL Search" or select any step on the left to query SIEM logs.</p>
+          </div>
         </div>
-        <div id="botFeed" style="font-size:12.5px;color:#CBD5E1;">Click a bot above to generate a live IDS/IPS/Wazuh/SIEM alert and run SOAR triage.</div>
       </div>
     </section>
+
+    <!-- ==================== 6. ATTACK & SOAR ARENA ==================== -->
+    <section id="panel-bots" class="panel">
+      <div class="lab-banner">
+        <div>
+          <span class="pill-tag">Lab 6 · Incident Triage &amp; SOAR Automation</span>
+          <h1>Live Attack Bots &amp; SOAR Response Arena</h1>
+          <p>Simulate real-world cyber incidents generated by automated attacker bots, analyze the alert severity and MITRE technique, and execute SOAR containment.</p>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn-secondary" onclick="showTool('dashboard')">&larr; Dashboard</button>
+          <button class="btn-primary" onclick="markComplete('bots')">Mark Lab Complete</button>
+        </div>
+      </div>
+
+      <div class="lab-workspace">
+        <div class="card">
+          <h3>Theory &amp; Step-by-Step Guide</h3>
+          <div class="goal-box">
+            <strong>Goal of This Practical</strong>
+            Experience an end-to-end SOC triage loop: trigger a live attack scenario, inspect the alert telemetry (Host, Source IP, MITRE ATT&amp;CK ID), and execute the correct SOAR containment playbook.
+          </div>
+          <p class="theory-text">
+            Modern security operations rely on <strong>SOAR (Security Orchestration, Automation, and Response)</strong> to cut reaction time from hours down to seconds. When an IDS/EDR raises an alert—such as Ransomware deleting shadow copies or a botnet launching a SYN Flood—an analyst verifies the source IP, checks whether the IPS already dropped the traffic, and triggers an automated playbook (e.g., Isolate Host, Block IP, or Sinkhole C2 Domain) to stop the blast radius.
+          </p>
+          <h3>What You Will Learn</h3>
+          <ul class="learn-list">
+            <li>How different attacks (Ransomware, SQLi, DDoS, Slowloris, OWASP ZAP MitM, Phishing, DNS C2) look in SOC alerts.</li>
+            <li>How alerts map to standardized <strong>MITRE ATT&amp;CK</strong> technique IDs (`T1486`, `T1190`, `T1566`, `T1071`).</li>
+            <li>How to select the safest containment action without breaking legitimate business services.</li>
+          </ul>
+          <div class="real-world-box">
+            <strong>Where We Implement This in Real Life</strong>
+            &bull; <b>Managed Security Service Providers (MSSPs):</b> Tier-1 analysts triage 50+ alerts per shift using SOAR buttons to isolate infected laptops within 2 minutes.<br>
+            &bull; <b>Email &amp; Cloud SecOps:</b> Automatically purges confirmed phishing emails from every employee inbox and revokes stolen OAuth tokens with a single playbook run.
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Step 1: Launch an Attack Bot</h3>
+          <div class="preset-row" style="margin-top:4px;">
+            <button class="btn-secondary" onclick="triggerBot('bruteforce')">SSH Brute-Force</button>
+            <button class="btn-secondary" onclick="triggerBot('ransomware')">Ransomware (vssadmin)</button>
+            <button class="btn-secondary" onclick="triggerBot('sqli')">SQLi / Suricata IPS</button>
+            <button class="btn-secondary" onclick="triggerBot('ddos')">DDoS SYN Flood</button>
+            <button class="btn-secondary" onclick="triggerBot('dos')">Slowloris DoS</button>
+            <button class="btn-secondary" onclick="triggerBot('mitm_zap')">MitM (OWASP ZAP)</button>
+            <button class="btn-secondary" onclick="triggerBot('malware')">Malware Dropper</button>
+            <button class="btn-secondary" onclick="triggerBot('phishing')">Phishing Email</button>
+            <button class="btn-secondary" onclick="triggerBot('privesc')">PrivEsc (SUID)</button>
+            <button class="btn-secondary" onclick="triggerBot('dns_c2')">DNS Tunnel C2</button>
+          </div>
+
+          <h3 style="margin-top:16px;">Step 2: Inspect Alert &amp; Execute SOAR Containment</h3>
+          <div id="botFeed" style="border:1px solid var(--border);background:#F8FAFC;border-radius:10px;padding:14px;font-size:13px;color:var(--body);">
+            Click any Attack Bot button above to simulate a live incident alert and unlock SOAR containment actions.
+          </div>
+        </div>
+      </div>
+    </section>
+
   </main>
 
   <script>
+    const LAB_KEYS = ["cisco", "opnsense", "suricata", "wazuh", "splunk", "bots"];
+
+    function getCompleted() {
+      try { return JSON.parse(localStorage.getItem("certiva_labs_done") || "[]"); }
+      catch { return []; }
+    }
+
+    function updateProgressUI() {
+      const done = getCompleted();
+      document.getElementById("completedCount").textContent = done.length;
+      document.getElementById("completedStatusText").textContent =
+        done.length === LAB_KEYS.length ? "All 6 Visual Labs Completed!" : "Complete each practical using its Mark Complete button";
+      LAB_KEYS.forEach(k => {
+        const el = document.getElementById("badge-" + k);
+        if (!el) return;
+        if (done.includes(k)) {
+          el.className = "badge b-ok";
+          el.textContent = "Completed";
+        } else {
+          el.className = "badge b-warn";
+          el.textContent = "Ready";
+        }
+      });
+    }
+
+    function markComplete(tool) {
+      const done = getCompleted();
+      if (!done.includes(tool)) {
+        done.push(tool);
+        localStorage.setItem("certiva_labs_done", JSON.stringify(done));
+      }
+      updateProgressUI();
+      showTool("dashboard");
+    }
+
     function showTool(t) {
       document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.tool === t));
       document.querySelectorAll(".panel").forEach(p => p.classList.toggle("active", p.id === "panel-" + t));
+      window.scrollTo({ top: 0, behavior: "smooth" });
     }
+
+    function highlightStep(btn) {
+      if (!btn || !btn.parentElement) return;
+      btn.parentElement.querySelectorAll(".step-btn").forEach(s => s.classList.remove("step-active"));
+      btn.classList.add("step-active");
+    }
+
+    function showExplain(id, text) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      if (text) {
+        el.innerHTML = "<strong>What Just Happened:</strong> " + text;
+        el.classList.add("visible");
+      } else {
+        el.classList.remove("visible");
+      }
+    }
+
     async function postLab(tool, payload) {
-      const r = await fetch("/api/lab", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ tool, payload }) });
+      const r = await fetch("/api/lab", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ tool, payload })
+      });
       return r.json();
+    }
+
+    function setWazuh(logText, btn) {
+      highlightStep(btn);
+      document.getElementById("wazuhLog").value = logText;
+      runWazuh();
     }
     async function runWazuh() {
       const d = await postLab("wazuh", { log: document.getElementById("wazuhLog").value });
-      document.getElementById("wazuhOut").textContent = JSON.stringify(d, null, 2);
+      showExplain("wazuhExplain", d.explanation);
+      document.getElementById("wazuhOut").textContent = JSON.stringify({ phase1: d.phase1, phase2: d.phase2, phase3: d.phase3 }, null, 2);
     }
-    function setSplunk(q) { document.getElementById("splunkQuery").value = q; runSplunk(); }
+
+    function setSplunk(q, btn) {
+      highlightStep(btn);
+      document.getElementById("splunkQuery").value = q;
+      runSplunk();
+    }
     async function runSplunk() {
       const d = await postLab("splunk", { query: document.getElementById("splunkQuery").value });
+      showExplain("splunkExplain", d.explanation);
       const cols = d.columns || [];
       const rows = d.rows || [];
       let html = "<table><thead><tr>" + cols.map(c => `<th>${c}</th>`).join("") + "</tr></thead><tbody>";
@@ -266,53 +1164,114 @@
       html += "</tbody></table>";
       document.getElementById("splunkOut").innerHTML = html;
     }
+
+    function setSuricata(rule, btn) {
+      highlightStep(btn);
+      document.getElementById("suricataRule").value = rule;
+      runSuricata();
+    }
     async function runSuricata() {
       const d = await postLab("suricata", { rule: document.getElementById("suricataRule").value });
-      document.getElementById("suricataOut").textContent = JSON.stringify(d, null, 2);
+      showExplain("suricataExplain", d.explanation);
+      document.getElementById("suricataOut").textContent = JSON.stringify({ matched: d.matched, action: d.action, eve: d.eve }, null, 2);
+    }
+
+    function setOpnPort(port, btn) {
+      highlightStep(btn);
+      document.getElementById("opnPort").value = port;
+      runOpnsense();
     }
     async function runOpnsense() {
       const d = await postLab("opnsense", { port: document.getElementById("opnPort").value });
-      document.getElementById("opnOut").textContent = JSON.stringify(d, null, 2);
+      showExplain("opnExplain", d.explanation);
+      document.getElementById("opnOut").textContent = JSON.stringify({ verdict: d.verdict, interface: d.interface, port: d.port, rule: d.rule }, null, 2);
     }
+
+    let pktTimer = null;
     function animatePacket(label) {
       const dot = document.getElementById("pktDot");
       const txt = document.getElementById("pktLabel");
+      if (pktTimer) clearInterval(pktTimer);
       dot.style.display = "block";
-      const pts = [65, 150, 250, 350, 445, 350, 250, 150, 65];
+      const pts = [75, 165, 271, 370, 464, 370, 271, 165, 75];
       let step = 0;
       txt.textContent = label;
-      const iv = setInterval(() => {
+      pktTimer = setInterval(() => {
         dot.setAttribute("cx", pts[step]);
         step++;
-        if (step >= pts.length) { clearInterval(iv); dot.style.display = "none"; }
+        if (step >= pts.length) {
+          clearInterval(pktTimer);
+          dot.style.display = "none";
+        }
       }, 180);
     }
-    function setCisco(c) { document.getElementById("ciscoCmd").value = c; runCisco(); }
+
+    function setCisco(c, btn) {
+      highlightStep(btn);
+      document.getElementById("ciscoCmd").value = c;
+      runCisco();
+    }
     async function runCisco() {
       const cmd = document.getElementById("ciscoCmd").value;
       const d = await postLab("cisco", { command: cmd });
+      showExplain("ciscoExplain", d.explanation);
       document.getElementById("ciscoOut").textContent = d.output;
-      const color = d.hop_active ? "#10B981" : "#475569";
+      const color = d.hop_active ? "#0056D2" : "#CBD5E1";
       document.getElementById("hop1").setAttribute("stroke", color);
       document.getElementById("hop2").setAttribute("stroke", color);
-      if (d.hop_active) animatePacket("Packet: PC-1 (10.10.10.15) -> Router-1 -> DMZ (192.168.50.10) [" + cmd.split(" ")[0].toUpperCase() + "]");
+      if (d.hop_active) {
+        animatePacket("Flow: PC-1 (10.10.10.15) -> Router-1 -> DMZ (192.168.50.10) [" + cmd.split(" ")[0].toUpperCase() + "]");
+      } else {
+        document.getElementById("pktLabel").textContent = "Local Switch VLAN Inspection (no Router-1 forwarding needed)";
+      }
       const pktDiv = document.getElementById("ciscoPackets");
       if (d.packets && d.packets.length) {
-        let h = "<table><thead><tr><th>No.</th><th>Time</th><th>Src</th><th>Dst</th><th>Proto</th><th>Info</th></tr></thead><tbody>";
+        let h = "<table><thead><tr><th>No.</th><th>Time</th><th>Source</th><th>Destination</th><th>Proto</th><th>Packet Details</th></tr></thead><tbody>";
         d.packets.forEach(p => { h += `<tr>${p.map(v => `<td>${v}</td>`).join("")}</tr>`; });
         pktDiv.innerHTML = h + "</tbody></table>";
-      } else { pktDiv.innerHTML = ""; }
+      } else {
+        pktDiv.innerHTML = "";
+      }
     }
+
     async function triggerBot(scenario) {
       const d = await postLab("bot", { scenario });
-      const btns = (d.soar_options || []).map(opt => `<button class="btn" style="margin-right:6px;" onclick="runSoar('${d.alert_id}','${opt}')">SOAR: ${opt}</button>`).join("");
-      document.getElementById("botFeed").innerHTML = `<div style="padding:10px;background:#020617;border:1px solid #334155;border-radius:8px;"><strong>[${d.alert_id}] ${d.source}</strong> · <span class="badge b-err">${d.severity}</span> · MITRE: <code>${d.mitre}</code><br><br>Host: <b>${d.host}</b> | Src: <b>${d.src_ip}</b> | IPS: <b>${d.ips_action}</b><br>${d.summary}<div style="margin-top:8px;">${btns}</div><pre id="soarOut"></pre></div>`;
+      const btns = (d.soar_options || []).map(opt =>
+        `<button class="btn-primary" style="margin:6px 8px 0 0;padding:7px 12px;font-size:12px;" onclick="runSoar('${d.alert_id}','${opt}')">SOAR: ${opt}</button>`
+      ).join("");
+      document.getElementById("botFeed").innerHTML = `
+        <div style="background:#FFFFFF;border:1px solid #D9E2EF;border-radius:10px;padding:14px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+            <strong style="color:#0D0F12;font-size:14px;">[${d.alert_id}] ${d.source}</strong>
+            <span class="badge b-err">${d.severity} · MITRE ${d.mitre}</span>
+          </div>
+          <div style="font-size:13px;color:#48546E;margin-bottom:8px;">
+            <b>Target Host:</b> ${d.host} &nbsp;|&nbsp; <b>Source:</b> ${d.src_ip} &nbsp;|&nbsp; <b>IPS Status:</b> ${d.ips_action}
+          </div>
+          <div style="background:#FEF2F2;border:1px solid #FECACA;border-radius:6px;padding:8px 10px;font-family:monospace;font-size:12px;color:#991B1B;margin-bottom:8px;">
+            ${d.summary}
+          </div>
+          <div style="background:#EFF6FF;border:1px solid #BFDBFE;border-radius:6px;padding:8px 10px;font-size:12.5px;color:#1E3A8A;margin-bottom:8px;">
+            <b>Why This Matters:</b> ${d.explanation || ""}
+          </div>
+          <div style="font-size:12px;font-weight:700;color:#0D0F12;margin-top:6px;">Choose SOAR Response Playbook:</div>
+          <div>${btns}</div>
+          <div id="soarExplain" class="explain-banner"></div>
+          <pre id="soarOut" style="display:none;"></pre>
+        </div>
+      `;
     }
+
     async function runSoar(alert_id, action) {
       const d = await postLab("soar", { alert_id, action });
-      document.getElementById("soarOut").textContent = JSON.stringify(d, null, 2);
+      showExplain("soarExplain", d.explanation);
+      const out = document.getElementById("soarOut");
+      out.style.display = "block";
+      out.textContent = JSON.stringify({ status: d.status, alert_id: d.alert_id, playbook: d.playbook, result: d.result }, null, 2);
     }
-    showTool("{{ default_tool }}" || "wazuh");
+
+    updateProgressUI();
+    showTool("{{ default_tool }}" || "dashboard");
   </script>
 </body>
 </html>
